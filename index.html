@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arnab Mukhopadhyay</title>
+<meta name="claude:search" content="Portfolio of Arnab Mukhopadhyay, styled as a brass-and-starlight observatory. A rotating 3D guide leads visitors through pages on background, journey, projects and favourite quotes.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8edf2;--card:#ffffffcc;--ink:#17233b;--gold:#8a6414;--glow:#0b7f86;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1024;--card:#121b36cc;--ink:#e3e8f4;--gold:#dbb461;--glow:#4fe0d8}}
+:root[data-theme=dark]{--bg:#0a1024;--card:#121b36cc;--ink:#e3e8f4;--gold:#dbb461;--glow:#4fe0d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 'EB Garamond',Georgia,serif}
+.wrap{max-width:1100px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px}
+nav{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--gold);padding-bottom:12px}
+h1,h2,h3,nav a,button{font-family:Cinzel,serif}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.1;margin:30px 0 10px;color:var(--gold)}h2{color:var(--gold)}h3{margin:0;font-size:20px}
+a{color:var(--glow)}nav a{text-decoration:none;color:var(--ink);padding:5px 14px;border:1px solid transparent;border-radius:30px}
+nav a[aria-current]{border-color:var(--gold);box-shadow:0 0 14px var(--glow)}
+.card{background:var(--card);border:1px solid var(--gold);border-radius:4px 28px;padding:16px 22px;margin:14px 0}
+button,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--gold);border-radius:6px;padding:8px 14px}
+button{cursor:pointer}button:hover{box-shadow:0 0 14px var(--glow)}:focus-visible{outline:2px solid var(--glow)}
+input,textarea{width:100%;margin-bottom:8px}
+aside{position:sticky;top:12px;align-self:start;text-align:center}
+#stage{height:380px;cursor:grab;touch-action:pan-y}
+#say{min-height:5em;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+blockquote{margin:0;font-style:italic;font-size:23px}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;grid-row:2}#stage{height:270px}}
+</style></head><body>
+<canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none"></canvas>
+<div class="wrap"><nav id="nav" aria-label="Pages"></nav>
+<main id="page"></main>
+<aside><div id="stage" aria-label="3D guide, drag to turn"></div><p class="card" id="say" aria-live="polite"></p><button id="next">Guide me onward</button></aside></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="quotes.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const card=(t,s,b)=>`<div class="card"><h3>${t}</h3><i>${s}</i><p>${b}</p></div>`;
+const skills={Python:'The main instrument, used in both research projects.',C:'Also the language of the Data Structures lab taught.','C++':'Part of the programming toolkit.',PyTorch:'Used for the hate speech work.','Scikit-learn':'Machine learning framework.',Git:'Version control.','Jupyter and Colab':'Where experiments run.'};
+const pages={
+Home:['Welcome! I am your guide. Drag to turn me, or let me walk you through.',()=>`<h1>Arnab Mukhopadhyay</h1><p>Assistant Professor at Presidency University, with a love for machine learning, artificial intelligence and well-chosen words.</p><p><a href="https://github.com/Arnab-Mukhopadhyay-hash" target="_blank" rel="noopener">GitHub</a></p><div class="card">Write to me at <a href="mailto:arnabmukhopadhyay76@gmail.com">arnabmukhopadhyay76@gmail.com</a></div>`],
+About:['Here is the person behind the lectures. Tap a skill!',()=>`<h2>About me</h2><p>I am a computer scientist and teacher. Beyond research, I enjoy competitive programming, content writing and video editing.</p><h2>Skills</h2><div class="chips">${Object.keys(skills).map(k=>`<button data-s="${k}">${k}</button>`).join('')}</div><p>Also: writing, time management and teamwork.</p><h2>Certificates</h2><p>Programming for Everybody (Python) and Python Data Structures, both from Coursera.</p>`],
+Journey:['From Farakka to the lecture hall. Newest first.',()=>`<h2>Journey</h2>${card('Assistant Professor, Presidency University','July 2026 to present','Teaching Natural Language Processing, Data Mining and Data Structures using C Lab.')}${card('M.Tech in CSE, NIT Silchar','2024 to 2026','CGPA 8.28. Also served in the Training and Placement Cell (August 2024 to January 2026), inviting companies for campus recruitment.')}${card('B.Tech in CSE (AI and ML), Techno Main Salt Lake','2020 to 2024','CGPA 8.96')}${card('Sarvodaya Senior Secondary School, Kota','2018 to 2020','Higher secondary, 88.4%')}${card('Delhi Public School, Farakka','2016 to 2018','Secondary, 96.4%')}`],
+Projects:['Two experiments I am proud to show you.',()=>`<h2>Projects</h2>${card('Subjective Logic Based Federated Learning','NIT Silchar, August 2025 to May 2026','Designed an algorithm to address malicious client behaviour in federated learning, using Python and Google Colab.')}${card('Multilingual Hate Speech Classification','Techno Main Salt Lake, October 2023 to March 2024','Built a custom dataset, then tested Logistic Regression and fine-tuned transformers such as BERT. Reached 76.89% accuracy in abusive language detection.')}`],
+Quotes:['Words worth keeping. These are my favourites.',()=>`<h2>Favourite quotes and dialogues</h2><div id="list"><p>Opening the collection…</p></div>`]
+};
+function draw(){
+  const list=$('#list'),q=window.QUOTES||[];
+  list.textContent=q.length?'':'No quotes posted yet.';
+  q.forEach(x=>{const c=document.createElement('div'),bq=document.createElement('blockquote'),p=document.createElement('p');
+    c.className='card';bq.textContent=`“${x.text}”`;p.textContent='Said by '+x.by;c.append(bq,p);list.append(c)});
+}
+function show(){
+  const names=Object.keys(pages),key=names.find(k=>k.toLowerCase()===location.hash.slice(1))||'Home';
+  $('#nav').innerHTML=names.map(k=>`<a href="#${k.toLowerCase()}" ${k===key?'aria-current="page"':''}>${k}</a>`).join('');
+  $('#page').innerHTML=pages[key][1]();$('#say').textContent=pages[key][0];wave=2.5;
+  $('#next').onclick=()=>location.hash=names[(names.indexOf(key)+1)%names.length].toLowerCase();
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{$('#say').textContent=skills[b.dataset.s];wave=2});
+  if(key==='Quotes')draw();
+}
+let wave=0;
+(()=>{const c=$('#snow'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let W,H,flakes,mx=-999,my=-999;
+  const size=()=>{const w=innerWidth;H=c.height=innerHeight;if(w===W&&flakes){return}W=c.width=w;
+    flakes=Array.from({length:Math.min(220,w/6|0)},()=>({x:Math.random()*w,y:Math.random()*H,r:1+Math.random()*3,p:Math.random()*7,vx:0,vy:0}))};
+  size();addEventListener('resize',size);
+  const move=e=>{mx=e.clientX;my=e.clientY};
+  addEventListener('pointermove',move);addEventListener('pointerdown',move);
+  addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')mx=my=-999});
+  document.documentElement.addEventListener('pointerleave',()=>mx=my=-999);
+  (function fall(t=0){g.clearRect(0,0,W,H);g.fillStyle='#9fc3e8';
+    for(const f of flakes){const dx=f.x-mx,dy=f.y-my,d=Math.hypot(dx,dy)||1;
+      if(d<90){const push=(90-d)/90*2.2;f.vx+=dx/d*push;f.vy+=dy/d*push}
+      f.vx*=.93;f.vy*=.93;
+      f.x+=f.vx+(still?0:Math.sin(t/900+f.p)*.35);f.y+=f.vy+(still?0:.3+f.r*.22);
+      if(f.y>H+5){f.y=-5;f.x=Math.random()*W}if(f.y<-60)f.y=H;
+      f.x=(f.x+W)%W;
+      g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}
+    requestAnimationFrame(fall)})();
+})();
+addEventListener('hashchange',show);show();
+try{
+  const T=THREE,box=$('#stage'),scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,50),gl=new T.WebGLRenderer({antialias:true,alpha:true});
+  cam.position.set(0,.4,9);gl.setPixelRatio(Math.min(devicePixelRatio,2));box.append(gl.domElement);
+  scene.add(new T.HemisphereLight(0xffffff,0x223366,.9));const sun=new T.DirectionalLight(0xffe2a8,.9);sun.position.set(3,4,5);scene.add(sun);
+  const mat=c=>new T.MeshStandardMaterial({color:c,metalness:.5,roughness:.4}),brass=mat(0xc99b45),coat=mat(0x28406e),skin=mat(0xd9a57a),dark=mat(0x14141c),lit=new T.MeshBasicMaterial({color:0x4fe0d8});
+  const man=new T.Group();scene.add(man);
+  const add=(g,m,x,y,z=0,p=man)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
+  const ball=r=>new T.SphereGeometry(r,24,18),tube=(a,b,h)=>new T.CylinderGeometry(a,b,h,24);
+  add(ball(.55),skin,0,1.35);add(tube(.57,.57,.1),brass,0,1.75);add(tube(.36,.42,.55),dark,0,2.05);
+  [-.2,.2].forEach(x=>{add(ball(.07),lit,x,1.4,.51);const r=add(new T.TorusGeometry(.14,.025,8,24),brass,x,1.4,.54)});
+  add(tube(.4,.75,1.5),coat,0,.05);[.45,.1,-.25].forEach((y,i)=>add(ball(.07),brass,0,y,.5+i*.07));
+  [-.3,.3].forEach(x=>{add(tube(.17,.15,1.1),dark,x,-1.2);add(new T.BoxGeometry(.34,.2,.6),brass,x,-1.8,.12)});
+  const arm=s=>{const a=new T.Group();a.position.set(s*.52,.65,0);man.add(a);add(tube(.15,.12,1.1),coat,0,-.5,0,a);add(ball(.16),skin,0,-1.15,0,a);a.rotation.z=s*.25;return a};
+  arm(-1);const right=arm(1);
+  const rings=[2,2.35].map((r,i)=>{const o=add(new T.TorusGeometry(r,.015,8,90),i?lit:brass,0,0,0,scene);o.rotation.x=1.3+i*.25;return o});
+  const size=()=>{const w=box.clientWidth,h=box.clientHeight;gl.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
+  let drag=null,spin=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  box.onpointerdown=e=>{drag=e.clientX;box.setPointerCapture(e.pointerId)};box.onpointerup=box.onpointercancel=()=>drag=null;
+  box.onpointermove=e=>{if(drag!==null){spin+=(e.clientX-drag)*.012;drag=e.clientX}};
+  let last=0;(function loop(t=0){const s=t/1000,d=Math.min(s-last,.1);last=s;
+    if(drag===null&&!still)spin+=d*.5;man.rotation.y=spin;man.position.y=still?0:Math.sin(s*2)*.07;
+    wave=Math.max(0,wave-d);right.rotation.z=wave?2.4+Math.sin(s*9)*.3:.25;
+    if(!still)rings.forEach((r,i)=>r.rotation.z=s*(i?-.3:.2));
+    gl.render(scene,cam);requestAnimationFrame(loop)})();
+}catch(e){$('#stage').textContent='Your guide needs 3D graphics, which this browser has not provided.'}
+</script></body></html>
